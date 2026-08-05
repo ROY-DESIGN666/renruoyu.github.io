@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>软件作品 - ROY</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0d0d1a;
+    color: #e0e0e0;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    min-height: 100vh;
+  }
+  .back-bar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(13,13,26,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 14px 24px;
+  }
+  .back-bar a {
+    color: #e94560; text-decoration: none; font-size: 15px;
+    transition: opacity 0.2s;
+  }
+  .back-bar a:hover { opacity: 0.7; }
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
+  .section-title {
+    font-size: 22px; font-weight: bold; color: #fff;
+    margin: 48px 0 24px; padding-bottom: 10px;
+    border-bottom: 2px solid #e94560; display: inline-block;
+  }
+  .section-title:first-of-type { margin-top: 0; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 24px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); border-color: rgba(233,69,96,0.3); }
+  .card h3 { font-size: 18px; color: #fff; margin-bottom: 8px; }
+  .card .desc { font-size: 13px; color: #999; line-height: 1.6; margin-bottom: 16px; }
+  .card .meta { font-size: 12px; color: #666; margin-bottom: 12px; }
+  .btn {
+    display: inline-block; padding: 8px 20px;
+    background: #e94560; color: #fff; text-decoration: none;
+    border-radius: 6px; font-size: 13px; transition: background 0.2s;
+  }
+  .btn:hover { background: #d13350; }
+  .btn.disabled {
+    background: rgba(255,255,255,0.08); color: #666;
+    pointer-events: none; cursor: not-allowed;
+  }
+  .tag {
+    display: inline-block; padding: 2px 8px; margin: 2px 4px 2px 0;
+    background: rgba(233,69,96,0.15); color: #e94560;
+    border-radius: 3px; font-size: 11px;
+  }
+  @media (max-width: 600px) {
+    .container { padding: 24px 16px 60px; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="back-bar">
+  <a href="index.html">← 回到主页</a>
+</div>
+
+<div class="container">
+
+  <div class="section-title">全景工具</div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>六面归一 V2</h3>
+      <div class="desc">酷家乐六面图一键合成全景图。支持 zip/rar 压缩包直接读取，无需解压。本地处理，隐私安全。</div>
+      <div class="meta">
+        <span class="tag">Windows</span>
+        <span class="tag">55.3 MB</span>
+      </div>
+      <a class="btn" href="https://github.com/ROY-DESIGN666/renruoyu.github.io/releases/latest/download/六面归一V2.exe">下载 V2</a>
+    </div>
+    <div class="card">
+      <h3>内网全景查看器</h3>
+      <div class="desc">局域网内全景图快速预览工具，支持拖拽查看，流畅漫游。</div>
+      <div class="meta">
+        <span class="tag">Windows</span>
+        <span class="tag">待补充</span>
+      </div>
+      <span class="btn disabled">下载·待补充</span>
+    </div>
+    <div class="card">
+      <h3>本地全景查看器</h3>
+      <div class="desc">离线全景图查看器，无需网络即可浏览 equirect 等格式的全景图。</div>
+      <div class="meta">
+        <span class="tag">Windows</span>
+        <span class="tag">待补充</span>
+      </div>
+      <span class="btn disabled">下载·待补充</span>
+    </div>
+  </div>
+
+  <div class="section-title">效率工具</div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>自然日排期计划表</h3>
+      <div class="desc">装修工程自动排期工具。输入开工日期和工序，噪音工序自动跳过周末节假日顺延，附带主材下单周期管理。</div>
+      <div class="meta">
+        <span class="tag">Excel</span>
+        <span class="tag">340 KB</span>
+        <span class="tag">2026版</span>
+      </div>
+      <a class="btn" href="自然日排期计划表-ROY.xlsx">下载 Excel</a>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

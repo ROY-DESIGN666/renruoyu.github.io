@@ -3,396 +3,192 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>任若愚——设计是一个取舍的过程</title>
+<title>ROY - 设计是一个取舍的过程</title>
 <style>
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
-    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
-    background: #0d0d0d;
+    background: #0d0d1a;
     color: #e0e0e0;
-    line-height: 1.8;
-    overflow-x: hidden;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    line-height: 1.6;
   }
-  a { color: inherit; text-decoration: none; }
 
-  /* ── Hero ── */
   .hero {
-    position: relative;
-    width: 100%;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    padding-bottom: 22vh;
-    overflow: hidden;
+    position: relative; width: 100%; height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: flex-end; padding-bottom: 22vh;
   }
-  .hero-poster {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
+  .hero-bg {
+    position: absolute; top: 0; left: 0; width: 400%; height: 100%;
+    display: flex; animation: slide 24s infinite;
   }
-  .hero-poster .slide {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    opacity: 0;
-    animation: slideshow 16s infinite;
-  }
-  .hero-poster .slide:nth-child(1) { background-image: url('p1.jpg'); animation-delay: 0s; }
-  .hero-poster .slide:nth-child(2) { background-image: url('p2.jpg'); animation-delay: 4s; }
-  .hero-poster .slide:nth-child(3) { background-image: url('p3.jpg'); animation-delay: 8s; }
-  .hero-poster .slide:nth-child(4) { background-image: url('p4.jpg'); animation-delay: 12s; }
-  @keyframes slideshow {
-    0%   { opacity: 0; }
-    5%   { opacity: 1; }
-    25%  { opacity: 1; }
-    30%  { opacity: 0; }
-    100% { opacity: 0; }
+  .hero-bg img { width: 25%; height: 100%; object-fit: cover; }
+  @keyframes slide {
+    0%, 20% { transform: translateX(0); }
+    25%, 45% { transform: translateX(-25%); }
+    50%, 70% { transform: translateX(-50%); }
+    75%, 95% { transform: translateX(-75%); }
+    100% { transform: translateX(0); }
   }
   .hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.15) 60%, rgba(0,0,0,0.55) 100%);
-    z-index: 1;
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 60%;
+    background: linear-gradient(transparent, rgba(13,13,26,0.9), #0d0d1a);
   }
-  .hero-content {
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    padding: 2rem;
-  }
-  .hero-name {
-    font-size: clamp(2.2rem, 5vw, 4.5rem);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #fff;
-  }
-  .hero-line {
-    width: 60px;
-    height: 2px;
-    background: rgba(255,255,255,0.5);
-    margin: 1.2rem auto;
-  }
-  .hero-tagline {
-    font-size: clamp(1rem, 2.2vw, 1.4rem);
-    color: rgba(255,255,255,0.7);
-    letter-spacing: 0.12em;
-    font-weight: 300;
-  }
-  .hero-scroll {
-    position: absolute;
-    bottom: 2.5rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2;
-  }
-  .hero-scroll span {
-    display: block;
-    width: 20px;
-    height: 20px;
-    border-right: 1px solid rgba(255,255,255,0.5);
-    border-bottom: 1px solid rgba(255,255,255,0.5);
-    transform: rotate(45deg);
-    animation: scrollBounce 2s infinite;
-  }
-  @keyframes scrollBounce {
-    0%, 100% { opacity: 0.3; transform: rotate(45deg) translate(0,0); }
-    50% { opacity: 1; transform: rotate(45deg) translate(6px,6px); }
-  }
+  .hero-content { position: relative; z-index: 2; text-align: center; }
+  .hero-content h1 { font-size: clamp(32px, 6vw, 64px); font-weight: bold; color: #fff; }
+  .hero-content .tagline { font-size: clamp(14px, 2vw, 20px); color: #aaa; margin-top: 8px; letter-spacing: 2px; }
 
-  /* ── Sections ── */
-  .section {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 5rem 1.5rem;
-  }
-  .section-header {
-    text-align: center;
-    margin-bottom: 3rem;
-  }
-  .section-label {
-    display: inline-block;
-    font-size: 0.75rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,0.35);
-    border: 1px solid rgba(255,255,255,0.15);
-    padding: 0.3em 1.2em;
-    border-radius: 20px;
-    margin-bottom: 0.8rem;
-  }
+  .section { max-width: 1000px; margin: 0 auto; padding: 60px 24px; }
   .section-title {
-    font-size: 1.8rem;
-    font-weight: 600;
-    color: #fff;
-    letter-spacing: 0.05em;
+    font-size: 28px; font-weight: bold; color: #fff; text-align: center;
+    margin-bottom: 40px;
   }
+  .section-title span { border-bottom: 3px solid #e94560; padding-bottom: 6px; }
 
-  /* ── Cards ── */
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.5rem;
+  .entrance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 40px; }
+  .entrance-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 40px 28px; text-align: center;
+    text-decoration: none; color: inherit; display: block;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
   }
-  .card {
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 12px;
-    padding: 2rem;
-    transition: all 0.3s ease;
-    cursor: default;
+  .entrance-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(233,69,96,0.4);
+    box-shadow: 0 8px 32px rgba(233,69,96,0.08);
   }
-  .card:hover {
-    background: rgba(255,255,255,0.06);
-    border-color: rgba(255,255,255,0.12);
-    transform: translateY(-2px);
-  }
-  .card-icon {
-    font-size: 1.8rem;
-    margin-bottom: 0.8rem;
-    opacity: 0.6;
-  }
-  .card h3 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #fff;
-    margin-bottom: 0.5rem;
-  }
-  .card p {
-    font-size: 0.9rem;
-    color: rgba(255,255,255,0.5);
-  }
-  .card .placeholder-tag {
-    display: inline-block;
-    margin-top: 1rem;
-    font-size: 0.7rem;
-    color: rgba(255,255,255,0.25);
-    border: 1px dashed rgba(255,255,255,0.15);
-    padding: 0.2em 0.8em;
-    border-radius: 4px;
-  }
+  .entrance-card .icon { font-size: 48px; margin-bottom: 16px; display: block; }
+  .entrance-card h3 { font-size: 22px; color: #fff; margin-bottom: 10px; }
+  .entrance-card p { font-size: 13px; color: #888; line-height: 1.6; }
+  .entrance-card .arrow { display: inline-block; margin-top: 18px; font-size: 13px; color: #e94560; }
 
-  /* ── Resume Timeline ── */
-  .timeline {
-    position: relative;
-    padding-left: 2rem;
-    border-left: 1px solid rgba(255,255,255,0.1);
+  .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .blog-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 24px;
   }
-  .timeline-item {
-    position: relative;
-    margin-bottom: 2.5rem;
-  }
-  .timeline-item:last-child { margin-bottom: 0; }
-  .timeline-dot {
-    position: absolute;
-    left: -2rem;
-    top: 0.4rem;
-    width: 10px;
-    height: 10px;
-    background: rgba(255,255,255,0.3);
-    border-radius: 50%;
-    transform: translateX(-4.5px);
-  }
-  .timeline-year {
-    font-size: 0.8rem;
-    color: rgba(255,255,255,0.3);
-    letter-spacing: 0.1em;
-    margin-bottom: 0.3rem;
-  }
-  .timeline-title {
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: #fff;
-    margin-bottom: 0.3rem;
-  }
-  .timeline-sub {
-    font-size: 0.85rem;
-    color: rgba(255,255,255,0.45);
-  }
-  .resume-intro {
-    text-align: center;
-    margin-bottom: 3rem;
-    color: rgba(255,255,255,0.5);
-    font-size: 0.95rem;
-    max-width: 600px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .resume-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    justify-content: center;
-    margin-top: 2rem;
-  }
-  .resume-tag {
-    font-size: 0.75rem;
-    color: rgba(255,255,255,0.45);
-    border: 1px solid rgba(255,255,255,0.12);
-    padding: 0.3em 1em;
-    border-radius: 20px;
-  }
+  .blog-card .date { font-size: 12px; color: #e94560; margin-bottom: 6px; }
+  .blog-card h4 { font-size: 16px; color: #fff; margin-bottom: 8px; }
+  .blog-card p { font-size: 13px; color: #888; line-height: 1.6; }
 
-  /* ── Comments ── */
-  .comments-container {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 0 1.5rem 5rem;
+  .timeline { position: relative; padding-left: 30px; border-left: 2px solid rgba(233,69,96,0.3); }
+  .timeline-item { margin-bottom: 28px; position: relative; }
+  .timeline-item::before {
+    content: ""; position: absolute; left: -36px; top: 6px;
+    width: 10px; height: 10px; border-radius: 50%; background: #e94560;
   }
-
-  /* ── Footer ── */
-  .footer {
-    text-align: center;
-    padding: 3rem 1.5rem 4rem;
-    font-size: 0.8rem;
-    color: rgba(255,255,255,0.2);
-    letter-spacing: 0.06em;
+  .timeline-item .period { font-size: 13px; color: #e94560; margin-bottom: 4px; }
+  .timeline-item h4 { font-size: 17px; color: #fff; margin-bottom: 4px; }
+  .timeline-item .detail { font-size: 13px; color: #888; }
+  .skill-tags { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-tag {
+    padding: 4px 14px; background: rgba(233,69,96,0.12);
+    color: #e94560; border-radius: 20px; font-size: 12px;
   }
+  .bilibili-link {
+    display: inline-block; margin-top: 20px; padding: 8px 24px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px; color: #e0e0e0; text-decoration: none; font-size: 14px;
+    transition: border-color 0.2s;
+  }
+  .bilibili-link:hover { border-color: #e94560; }
 
-  /* ── Responsive ── */
-  @media (max-width: 600px) {
-    .hero { height: 80vh; padding-bottom: 16vh; }
-    .section { padding: 3rem 1rem; }
-    .cards { grid-template-columns: 1fr; }
-    .timeline { padding-left: 1.5rem; }
-    .timeline-dot { left: -1.5rem; transform: translateX(-4.5px); }
+  footer { text-align: center; padding: 32px; color: #555; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.04); }
+
+  @media (max-width: 700px) {
+    .entrance-grid { grid-template-columns: 1fr; }
+    .hero-content h1 { font-size: 28px; }
+    .hero { height: 70vh; padding-bottom: 16vh; }
+    .section { padding: 40px 16px; }
   }
 </style>
 </head>
 <body>
 
-<!-- ======== HERO ======== -->
-<section class="hero">
-  <div class="hero-poster">
-    <div class="slide"></div>
-    <div class="slide"></div>
-    <div class="slide"></div>
-    <div class="slide"></div>
+<div class="hero">
+  <div class="hero-bg">
+    <img src="p1.jpg" alt="">
+    <img src="p2.jpg" alt="">
+    <img src="p3.jpg" alt="">
+    <img src="p4.jpg" alt="">
   </div>
   <div class="hero-overlay"></div>
   <div class="hero-content">
-    <h1 class="hero-name">任若愚</h1>
-    <div class="hero-line"></div>
-    <p class="hero-tagline">设计是一个取舍的过程</p>
+    <h1>任若愚 ROY</h1>
+    <p class="tagline">设计是一个取舍的过程</p>
   </div>
-  <div class="hero-scroll"><span></span></div>
-</section>
+</div>
 
-<!-- ======== 工具栏 ======== -->
-<section class="section" id="tools">
-  <div class="section-header">
-    <div class="section-label">Tools</div>
-    <h2 class="section-title">工具栏</h2>
-  </div>
-  <div class="cards">
-    <div class="card">
-      <div class="card-icon">&#x1F504;</div>
-      <h3>六面归一</h3>
-      <p>六张立方体面图一键合成为 2:1 等距柱状投影全景图。六面合为一张全景——佛家「万法归一」的极简感，也是全景摄影的必经之门。</p>
-      <span class="placeholder-tag">下载 · 待补充</span>
-    </div>
-    <div class="card">
-      <div class="card-icon">&#x1F310;</div>
-      <h3>内网全景查看器</h3>
-      <p>连接公司内网，即刻浏览团队全景空间——实景拍摄与效果图渲染皆可承载，局域网内零延迟共享。</p>
-      <span class="placeholder-tag">下载 · 待补充</span>
-    </div>
-    <div class="card">
-      <div class="card-icon">&#x1F4F1;</div>
-      <h3>本地全景查看器</h3>
-      <p>无需网络、无需部署，打开即看的离线全景浏览器。任何时候，任何地方。</p>
-      <span class="placeholder-tag">下载 · 待补充</span>
-    </div>
-  </div>
-</section>
-
-<!-- ======== 视频栏 ======== -->
-<section class="section" id="videos">
-  <div class="section-header">
-    <div class="section-label">Videos</div>
-    <h2 class="section-title">视频栏</h2>
-  </div>
-  <div class="cards">
-    <a href="https://space.bilibili.com/9640539" target="_blank" class="card" style="display:block;">
-      <div class="card-icon">&#x1F4FA;</div>
-      <h3>Bilibili · 任若愚</h3>
-      <p>全景漫游演示、工具教程、设计分享——都在我的 B 站空间。</p>
-      <span style="display:inline-block;margin-top:1rem;font-size:0.75rem;color:#00a1d6;">点击访问 →</span>
+<div class="section">
+  <div class="entrance-grid">
+    <a href="software.html" class="entrance-card">
+      <span class="icon">🛠️</span>
+      <h3>软件作品</h3>
+      <p>全景合成工具 · 装修排期表<br>实用效率工具集合</p>
+      <span class="arrow">进入 →</span>
+    </a>
+    <a href="#blog" class="entrance-card">
+      <span class="icon">📝</span>
+      <h3>博客文章</h3>
+      <p>设计思考 · 技术分享<br>工作心得与经验总结</p>
+      <span class="arrow">查看 →</span>
+    </a>
+    <a href="#about" class="entrance-card">
+      <span class="icon">👤</span>
+      <h3>关于我</h3>
+      <p>个人简历 · B站空间<br>了解更多关于 ROY</p>
+      <span class="arrow">了解 →</span>
     </a>
   </div>
-</section>
+</div>
 
-<!-- ======== 个人简历 ======== -->
-<section class="section" id="resume">
-  <div class="section-header">
-    <div class="section-label">Resume</div>
-    <h2 class="section-title">个人简历</h2>
+<div class="section" id="blog">
+  <div class="section-title"><span>博客文章</span></div>
+  <div class="blog-grid">
+    <div class="blog-card">
+      <div class="date">即将上线</div>
+      <h4>文章待发布</h4>
+      <p>博客功能已就绪，内容持续更新中。关于全景设计、装修流程、工具开发的心得将在这里分享。</p>
+    </div>
+    <div class="blog-card">
+      <div class="date">即将上线</div>
+      <h4>文章待发布</h4>
+      <p>如果你有想了解的话题，欢迎告诉我。</p>
+    </div>
   </div>
-  <p class="resume-intro">全景设计师 / 前端开发，专注沉浸式视觉体验与交互设计。擅长全景合成、WebGL 渲染、三维场景搭建。</p>
+</div>
+
+<div class="section" id="about">
+  <div class="section-title"><span>关于我</span></div>
   <div class="timeline">
     <div class="timeline-item">
-      <div class="timeline-dot"></div>
-      <div class="timeline-year">2024 — 至今</div>
-      <div class="timeline-title">全景设计师</div>
-      <div class="timeline-sub">独立开发全景合成与查看器工具链，服务企业级全景展示需求。</div>
+      <div class="period">2024 — 至今</div>
+      <h4>全景设计师</h4>
+      <div class="detail">负责全景图制作与工具开发，酷家乐六面图转全景工具「六面归一」作者。</div>
     </div>
     <div class="timeline-item">
-      <div class="timeline-dot"></div>
-      <div class="timeline-year">2021 — 2024</div>
-      <div class="timeline-title">视觉设计 / 前端开发</div>
-      <div class="timeline-sub">负责品牌视觉设计、官网搭建与交互体验优化。</div>
+      <div class="period">2021 — 2024</div>
+      <h4>视觉设计</h4>
+      <div class="detail">品牌视觉设计、UI 设计、海报设计等工作。</div>
     </div>
   </div>
-  <div class="resume-tags">
-    <span class="resume-tag">Panorama</span>
-    <span class="resume-tag">WebGL</span>
-    <span class="resume-tag">Three.js</span>
-    <span class="resume-tag">Blender</span>
-    <span class="resume-tag">PhotoShop</span>
-    <span class="resume-tag">Figma</span>
-    <span class="resume-tag">HTML / CSS / JS</span>
+  <div class="skill-tags">
+    <span class="skill-tag">Panorama</span>
+    <span class="skill-tag">WebGL</span>
+    <span class="skill-tag">Three.js</span>
+    <span class="skill-tag">Photoshop</span>
+    <span class="skill-tag">Illustrator</span>
+    <span class="skill-tag">Python</span>
+    <span class="skill-tag">HTML/CSS</span>
   </div>
-</section>
-
-<!-- ======== 博客栏 ======== -->
-<section class="section" id="blog">
-  <div class="section-header">
-    <div class="section-label">Blog</div>
-    <h2 class="section-title">博客栏</h2>
-  </div>
-  <div class="cards">
-    <div class="card">
-      <div class="card-icon">&#x1F4DD;</div>
-      <h3>示例文章</h3>
-      <p>在此发布你的设计心得、全景技术分享、工具开发日志。</p>
-      <span class="placeholder-tag">占位 · 待填充</span>
-    </div>
-  </div>
-</section>
-
-<!-- ======== 留言栏 ======== -->
-<section class="section" id="comments">
-  <div class="section-header">
-    <div class="section-label">Messages</div>
-    <h2 class="section-title">留言栏</h2>
-  </div>
-  <div class="comments-container" id="cusdis_thread"
-       data-host="https://cusdis.com"
-       data-app-id="YOUR_APP_ID"
-       data-page-id="renruoyu-home"
-       data-page-url="https://renruoyu.cn"
-       data-page-title="任若愚——设计是一个取舍的过程"
-       data-theme="dark">
-  </div>
-  <script async defer src="https://cusdis.com/js/cusdis.es.js"></script>
-</section>
-
-<!-- ======== Footer ======== -->
-<div class="footer">
-  &copy; 2026 任若愚 &nbsp;·&nbsp; renruoyu.cn
+  <a class="bilibili-link" href="https://space.bilibili.com/9640539" target="_blank">📺 B站空间 →</a>
 </div>
+
+<footer>
+  &copy; 2026 ROY · renruoyu.cn
+</footer>
 
 </body>
 </html>
