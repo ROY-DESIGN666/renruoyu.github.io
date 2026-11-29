@@ -78,6 +78,8 @@ main{max-width:720px;margin:0 auto;padding:14px 14px 20px}
 #riliBox{flex:1;display:flex;flex-direction:column;min-height:0}
 .cal-wrap{flex:none}
 .day-list{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overscroll-behavior-y:contain;padding-bottom:76px}
+/* v0.0.78 拖拽中：列表不再裁剪，否则方块一进日历区就被切掉看不见 */
+.day-list.dragging{overflow:visible;overflow-y:visible}
 
 .composer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:14px}
 .composer textarea{
@@ -251,7 +253,7 @@ main{max-width:720px;margin:0 auto;padding:14px 14px 20px}
 }
 .sw.open .sw-body{transform:translateX(-168px)}
 .sw.drag{
-  z-index:99;box-shadow:0 18px 44px rgba(0,0,0,.55), 0 0 22px rgba(var(--glow-rgb),.30);opacity:.92;
+  z-index:300;   /* v0.0.78 高于 .cal-d.drop(200)，拖拽中方块要浮在日历上面 */box-shadow:0 18px 44px rgba(0,0,0,.55), 0 0 22px rgba(var(--glow-rgb),.30);opacity:.92;
   pointer-events:none;overflow:visible;border-color:var(--primary);
   transition:transform .12s ease-out;
   width:64px;height:64px;
@@ -536,7 +538,7 @@ main{flex:1;padding-bottom:70px;width:100%}
 
 var KEY = "sks_work_v16";
 /* 版本号：显示用语义化（v0.0.2），内部 APP_CODE 是安卓 versionCode，只能往上走 */
-var APP_VER = "0.0.77";
+var APP_VER = "0.0.78";
 
 /* ===== 20 套风格主题（APP 内顶栏 ◈ 按钮切换，存本地，刷新不丢） =====
    每套：底色/卡片/文字/主色/氛围光/状态色。切换 = 给 html 设 CSS 变量。 */
@@ -4574,6 +4576,8 @@ function bindSwipeGestures(){
   function beginDrag(){
     if(!swEl || mode !== "") return;
     mode = "drag";
+    var dl = swEl.closest ? swEl.closest(".day-list") : null;
+    if(dl) dl.classList.add("dragging");   /* v0.0.78 解除裁剪 */
     swEl.className = "sw drag";
     var lift = dragIsMouse ? 0 : LIFT;
     swEl.style.transform = "translate(" + (startX - dragRect.left - SQ/2) + "px," + (startY - lift - dragRect.top - SQ/2) + "px)";
@@ -4645,6 +4649,8 @@ function bindSwipeGestures(){
     } else if(mode === "drag"){
       var cell = dragIsMouse ? cellAt(x, y) : cellUnderTip();
       var id = swEl.getAttribute("data-item");
+      var dl2 = swEl.closest ? swEl.closest(".day-list") : null;
+      if(dl2) dl2.classList.remove("dragging");   /* v0.0.78 还原裁剪 */
       swEl.className = "sw";
       swEl.style.transform = "";
       swEl.style.transition = "";
