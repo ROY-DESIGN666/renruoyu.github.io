@@ -267,6 +267,11 @@ main{max-width:720px;margin:0 auto;padding:14px 14px 20px}
 }
 .sw.drag .card-t{font-size:10px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .sw.drag .card-s{display:none}
+/* v0.0.79 拖拽幽灵：挂到 body 上的 fixed 层，任何祖先的 overflow / 层叠上下文都裁不到它 */
+.sw.drag.sw-ghost{position:fixed !important;left:0;top:0;margin:0 !important;z-index:99999 !important;pointer-events:none}
+.sw-ghost .sw-main{width:100%}
+.sw-ghost .card-t{font-size:11px;line-height:1.25;color:#fff}
+.sw.drag-src{opacity:.32}
 /* 拖起来的方块正上方一个尖尖，指着我松手会落到哪天 */
 .sw.drag::after{
   content:"";position:absolute;left:50%;top:-10px;transform:translateX(-50%);
@@ -538,7 +543,7 @@ main{flex:1;padding-bottom:70px;width:100%}
 
 var KEY = "sks_work_v16";
 /* 版本号：显示用语义化（v0.0.2），内部 APP_CODE 是安卓 versionCode，只能往上走 */
-var APP_VER = "0.0.78";
+var APP_VER = "0.0.79";
 
 /* ===== 20 套风格主题（APP 内顶栏 ◈ 按钮切换，存本地，刷新不丢） =====
    每套：底色/卡片/文字/主色/氛围光/状态色。切换 = 给 html 设 CSS 变量。 */
@@ -4543,6 +4548,7 @@ function bindSwipeGestures(){
   var pressing = false;        /* 是否处于按下状态（触摸或鼠标） */
   var dragIsMouse = false;     /* 本次拖拽是否来自鼠标（鼠标方块不上抬、落点按光标） */
   var swSuppressClick = false; /* 拖完吞掉补发的 click，免得误开详情 */
+  var dragGhost = null;        /* v0.0.79 跟着手指的 fixed 幽灵（不在列表里，不会被裁） */
 
   function closeAll(except){
     var arr = document.querySelectorAll(".sw.open");
@@ -4561,8 +4567,9 @@ function bindSwipeGestures(){
     return null;
   }
   function cellUnderTip(){
-    if(!swEl) return null;
-    var r = swEl.getBoundingClientRect();
+    var el = dragGhost || swEl;      /* v0.0.79 以幽灵的尖尖为准 */
+    if(!el) return null;
+    var r = el.getBoundingClientRect();
     return cellAt(r.left + r.width / 2, r.top - 4);
   }
 
@@ -4576,11 +4583,18 @@ function bindSwipeGestures(){
   function beginDrag(){
     if(!swEl || mode !== "") return;
     mode = "drag";
-    var dl = swEl.closest ? swEl.closest(".day-list") : null;
-    if(dl) dl.classList.add("dragging");   /* v0.0.78 解除裁剪 */
-    swEl.className = "sw drag";
     var lift = dragIsMouse ? 0 : LIFT;
-    swEl.style.transform = "translate(" + (startX - dragRect.left - SQ/2) + "px," + (startY - lift - dragRect.top - SQ/2) + "px)";
+    /* v0.0.79 原卡片留在列表里不动（只变淡），另造一个 fixed 幽灵跟着手指。
+       之前把原卡片拉出列表，会被 .day-list 的 overflow 裁掉，也会被日历格的层叠上下文盖住。 */
+    dragGhost = document.createElement("div");
+    dragGhost.className = "sw drag sw-ghost";
+    var tEl = swEl.querySelector(".card-t");
+    var gtxt = tEl ? String(tEl.textContent || "").trim() : String(swEl.textContent || "").trim();
+    dragGhost.innerHTML = '<div class="sw-body"><div class="sw-main"><div class="card-t">' + esc(gtxt) + '</div></div></div>';
+    dragGhost.style.left = (startX - SQ / 2) + "px";
+    dragGhost.style.top  = (startY - lift - SQ / 2) + "px";
+    document.body.appendChild(dragGhost);
+    swEl.classList.add("drag-src");
     if(navigator.vibrate){ try{ navigator.vibrate(18); }catch(err){} }
   }
 
@@ -4627,9 +4641,11 @@ function bindSwipeGestures(){
       if(body) body.style.transform = "translateX(" + vx + "px)";
     } else if(mode === "drag"){
       if(e && e.cancelable) e.preventDefault();
-      swEl.style.transition = "none";      /* 拖动时跟手，不要过渡拖慢 */
       var lift = dragIsMouse ? 0 : LIFT;
-      swEl.style.transform = "translate(" + (x - dragRect.left - SQ/2) + "px," + (y - lift - dragRect.top - SQ/2) + "px)";
+      if(dragGhost){
+        dragGhost.style.left = (x - SQ / 2) + "px";
+        dragGhost.style.top  = (y - lift - SQ / 2) + "px";
+      }
       paintDrop(dragIsMouse ? cellAt(x, y) : cellUnderTip());
     }
   }
@@ -4649,8 +4665,11 @@ function bindSwipeGestures(){
     } else if(mode === "drag"){
       var cell = dragIsMouse ? cellAt(x, y) : cellUnderTip();
       var id = swEl.getAttribute("data-item");
-      var dl2 = swEl.closest ? swEl.closest(".day-list") : null;
-      if(dl2) dl2.classList.remove("dragging");   /* v0.0.78 还原裁剪 */
+      if(dragGhost){
+        if(dragGhost.parentNode) dragGhost.parentNode.removeChild(dragGhost);
+        dragGhost = null;
+      }
+      swEl.classList.remove("drag-src");
       swEl.className = "sw";
       swEl.style.transform = "";
       swEl.style.transition = "";
