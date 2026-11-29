@@ -340,7 +340,19 @@ main{max-width:720px;margin:0 auto;padding:14px 14px 20px}
 .boom-b:active{transform:scale(.9)}
 .boom-b{flex-direction:column;align-items:flex-start}
 .boom-b.filled{color:#fff;border-color:rgba(255,255,255,.25);box-shadow:0 4px 14px rgba(0,0,0,.45), 0 0 12px rgba(var(--glow-rgb),.22)}
-.boom-b.noted{background:rgba(150,156,168,.30);color:#d6dae2;border-color:rgba(255,255,255,.14);box-shadow:none}
+.boom-b.noted{background:rgba(150,156,168,.26);color:#d6dae2;border-color:rgba(255,255,255,.14);box-shadow:none}
+/* v0.0.77 随记独立卡 */
+.note-sec{margin-bottom:12px}
+.note-lb{font-size:12px;color:var(--muted,#8b93a3);margin:0 2px 6px}
+.note-bubbles{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);
+  padding:10px 12px;min-height:96px;max-height:138px;overflow-y:auto;overflow-x:hidden;
+  line-height:2.1;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.note-bubbles .boom-b{margin:0 5px 7px 0}
+.note-text{width:100%;box-sizing:border-box;min-height:152px;max-height:42vh;
+  border:1px solid var(--line);border-radius:12px;padding:12px;
+  background:rgba(var(--surface2),.75);color:var(--text);
+  font-size:16px;line-height:1.75;resize:vertical;outline:none}
+.note-text:focus{border-color:var(--primary)}
 .boom-b .ubars{position:relative;display:block;margin-top:3px;width:100%;height:8px}
 .boom-b .ubar{position:absolute;left:0;display:block;height:4px;width:100%;border-radius:2px;box-shadow:0 0 3px rgba(0,0,0,.3);opacity:.92}
 .boom-b .ubar:nth-child(1){top:0}
@@ -524,7 +536,7 @@ main{flex:1;padding-bottom:70px;width:100%}
 
 var KEY = "sks_work_v16";
 /* 版本号：显示用语义化（v0.0.2），内部 APP_CODE 是安卓 versionCode，只能往上走 */
-var APP_VER = "0.0.76";
+var APP_VER = "0.0.77";
 
 /* ===== 20 套风格主题（APP 内顶栏 ◈ 按钮切换，存本地，刷新不丢） =====
    每套：底色/卡片/文字/主色/氛围光/状态色。切换 = 给 html 设 CSS 变量。 */
@@ -2509,6 +2521,7 @@ function boomColor(name){
   return "#888780";
 }
 var boomBubbles = [], boomBrush = null, boomMode = null, boomSel = null, boomPainting = false, boomPaintAction = "add", boomItemId = null, boomRaw = "", boomShowSoft = false, boomLevel = null, boomNoteMode = false;
+var boomNoteText = "";   /* v0.0.77 随记：原话输入框的内容，存下以它为准 */
 /* v0.0.53 时间判定卡 */
 var boomTimeRuleOpen = false, boomTimePick = "recent", boomTimeDate = "", boomTimeEditOpen = false, boomTimeTagOpen = false, boomTimeN = 1;
 
@@ -2641,6 +2654,7 @@ function openBoom(rawText, itemId){
   boomBubbles = segs.map(function(s){ var t = s.tag || "事件"; return { text:s.text, tag:t, tags:[t] }; });
   boomLevel = null;
   boomNoteMode = false;
+  boomNoteText = rawText || "";
   boomBrush = null; boomMode = null; boomSel = null; boomPainting = false; boomShowSoft = false;
   tkOpen = false; tkDate = ""; tkOpenDate = false; tkBoxType = {}; tkTouched = false;
   openSheet("拆词纠偏", boomBody(), boomFootActions(),
@@ -2664,15 +2678,21 @@ function boomBody(){
   return h;
 }
 function boomUpHtml(){
+  /* v0.0.77 随记＝独立卡：只有气泡 + 原话两个框，不做任何判定、不出蓝橙提示 */
+  if(boomNoteMode){
+    return '<div class="note-sec">' +
+         '<div class="note-lb">气泡 · 点一颗，下面原话会选中对应的字</div>' +
+         '<div class="note-bubbles" id="noteBubbles">' + boomBubblesHtml() + '</div>' +
+         '</div>' +
+         '<div class="note-sec">' +
+         '<div class="note-lb">原话 · 可直接改，存下以这里为准</div>' +
+         '<textarea id="noteText" class="note-text" spellcheck="false">' + esc(boomNoteText) + '</textarea>' +
+         '</div>';
+  }
   /* v0.0.57 气泡区整块放进一张卡片，排在最顶上
      v0.0.68 下面改成两级：一级 时间/内容（互斥），二级跟着换内容 */
   var h = '<div class="boom-card" id="boomCard"><div class="boom-area" id="boomArea">' + boomBubblesHtml() + '</div></div>';
   h += '<div class="boom-op' + (boomSel != null && boomBubbles[boomSel] && boomBubbles[boomSel].suspect ? " sus" : "") + '" id="boomOp">' + boomOpHtml() + '</div>';
-  /* v0.0.75 随记模式：整条存随记，不做时间/内容判定，判定区收起来 */
-  if(boomNoteMode){
-    h += '<div class="card-s" style="padding:10px 0 2px">随记模式：整条直接存进随记，不做时间 / 内容判定</div>';
-    return h;
-  }
   h += '<div class="boom-level">' +
        '<button class="lv lv-t' + (boomLevel === "time" ? " on" : "") + '" data-act="boomLevel" data-id="time">时间涂抹</button>' +
        '<button class="lv lv-c' + (boomLevel === "content" ? " on" : "") + '" data-act="boomLevel" data-id="content">内容涂抹</button>' +
@@ -3036,16 +3056,60 @@ function boomBar(){
 function boomRedrawBubbles(){
   var sheet = document.getElementById("sheet");
   if(!sheet) return;
+  /* 先把原话输入框里的字收回来，切模式时不丢 */
+  var ta0 = sheet.querySelector("#noteText");
+  if(ta0) boomNoteText = ta0.value;
+
   var hbN = sheet.querySelector('.sheet-hact[data-act="boomNote"]');
   if(hbN) hbN.className = "sheet-hact" + (boomNoteMode ? " on" : "");
   var hbC = sheet.querySelector('.sheet-hact[data-act="boomTool"]');
-  if(hbC) hbC.className = "sheet-hact" + (boomMode === "cut" ? " on" : "");
-  /* 只重绘上半气泡区——下半详情区里可能有正在编辑的内容，不能冲掉 */
+  if(hbC){
+    hbC.className = "sheet-hact" + (boomMode === "cut" ? " on" : "");
+    hbC.style.display = boomNoteMode ? "none" : "";   /* 随记不做判定，拆分没意义 */
+  }
+  var st = sheet.querySelector(".sheet-t");
+  if(st) st.textContent = boomNoteMode ? "随记" : "拆词纠偏";
+  /* 随记态：详情区收起 */
+  var dn = sheet.querySelector(".boom-down");
+  if(dn) dn.style.display = boomNoteMode ? "none" : "";
+
   var up = sheet.querySelector(".boom-up");
+  /* v0.0.77 随记态：只刷气泡那颗，绝不重绘原话框（否则正在改的字被冲掉） */
+  if(boomNoteMode){
+    var nb = up ? up.querySelector("#noteBubbles") : null;
+    if(nb) nb.innerHTML = boomBubblesHtml();
+    else if(up) up.innerHTML = boomUpHtml();
+    var f1 = sheet.querySelector(".sheet-f");
+    if(f1) f1.innerHTML = boomFootActions();
+    return;
+  }
+  /* 只重绘上半气泡区——下半详情区里可能有正在编辑的内容，不能冲掉 */
   if(up) up.innerHTML = boomUpHtml();
   var f = sheet.querySelector(".sheet-f");
   if(f) f.innerHTML = boomFootActions();
 }
+
+/* v0.0.77 点气泡 → 高亮它，并在原话里选中对应的那几个字 */
+var notePickPos = 0;
+function notePickWord(i){
+  if(!boomNoteMode) return;
+  var b = boomBubbles[i];
+  var ta = document.getElementById("noteText");
+  if(!b || !ta) return;
+  boomSel = i;
+  var nb = document.getElementById("noteBubbles");
+  if(nb) nb.innerHTML = boomBubblesHtml();
+  var txt = ta.value || "";
+  var p = txt.indexOf(b.text, notePickPos);
+  if(p < 0) p = txt.indexOf(b.text);
+  if(p < 0) return;
+  notePickPos = p + b.text.length;
+  try { ta.focus(); ta.setSelectionRange(p, p + b.text.length); } catch(e){}
+}
+/* 原话改动 → 记住，供存下用 */
+document.addEventListener("input", function(e){
+  if(e.target && e.target.id === "noteText"){ boomNoteText = e.target.value; notePickPos = 0; }
+}, false);
 function boomFootActions(){
   if(boomItemId){
     return '<div style="display:flex;gap:8px;width:100%;margin-top:6px">' +
@@ -3480,11 +3544,22 @@ function saveBoom(){
 
 function commitBoom(learnedN){
   resegIfTextChanged();                            /* 保险：跳过入库弹窗时也算 */
+  /* v0.0.77 随记：以原话输入框为准，不拼气泡（避免「和」这类字被切词吃掉） */
+  var noteRaw = "";
+  if(boomNoteMode){
+    var taN = document.getElementById("noteText");
+    if(taN) boomNoteText = taN.value;
+    noteRaw = String(boomNoteText || "").replace(/^\s+|\s+$/g, "");
+    if(!noteRaw){ toast("没有可存的内容"); return; }
+    boomBubbles = segmentText(noteRaw).map(function(s){
+      return { text:s.text, tag:"随记", tags:["随记"] };
+    });
+  }
   pendingSegs = boomBubbles
     .filter(function(b){ return b.text && b.text.trim(); })
     .map(function(b){ return { tag:b.tag || "事件", tags:b.tags || [], text:b.text, timeFixed:b.timeFixed || "" }; });
   if(!pendingSegs.length){ toast("没有可存的内容"); return; }
-  var raw = pendingSegs.map(function(s){ return s.text; }).join("");
+  var raw = boomNoteMode ? noteRaw : pendingSegs.map(function(s){ return s.text; }).join("");
   var it;
   if(boomItemId){
     it = itemById(boomItemId);
@@ -3571,7 +3646,11 @@ function initBoomGesture(){
     bdTimer = setTimeout(function(){
       if(bdPress && !bdDrag) bdBegin(bdPress.i, bdPress.x0, bdPress.y0);
     }, 460);
-    if(boomMode !== "brush" || !boomBrush){ boomSel = i; boomRefreshOp(); e.preventDefault(); return; }
+    if(boomMode !== "brush" || !boomBrush){
+      boomSel = i; boomRefreshOp();
+      if(boomNoteMode) notePickWord(i);      /* v0.0.77 随记：点气泡选中原话 */
+      e.preventDefault(); return;
+    }
     /* 起手先不动色，也不 preventDefault —— 保留浏览器上下滚的可能 */
     gs = { id:e.pointerId, x0:e.clientX, y0:e.clientY, startI:i,
            decided:false, mode:"", seen:{} };
