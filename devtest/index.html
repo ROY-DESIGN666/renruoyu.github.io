@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>开发测试台 · ROY</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0d0d1a; color:#e0e0e0; font-family:"Microsoft YaHei","PingFang SC",sans-serif; line-height:1.6; padding:48px 20px 60px; }
+  .wrap { max-width:960px; margin:0 auto; }
+  .back { display:inline-block; font-size:13px; color:#888; text-decoration:none; margin-bottom:26px; }
+  .back:hover { color:#e94560; }
+  h1 { font-size:30px; color:#fff; font-weight:bold; }
+  .sub { font-size:13px; color:#777; margin-top:8px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin-top:36px; }
+  .card { display:block; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+    border-radius:14px; padding:24px 22px; text-decoration:none; color:inherit;
+    transition:transform .25s, border-color .25s, box-shadow .25s; }
+  .card:hover { transform:translateY(-3px); border-color:rgba(233,69,96,.45); box-shadow:0 8px 30px rgba(233,69,96,.08); }
+  .card .top { display:flex; align-items:center; gap:10px; }
+  .card h3 { font-size:18px; color:#fff; font-weight:bold; }
+  .card .ver { font-size:11px; color:#e94560; border:1px solid rgba(233,69,96,.4); border-radius:20px; padding:1px 8px; }
+  .card p { font-size:13px; color:#888; margin-top:8px; }
+  .card .meta { font-size:12px; color:#555; margin-top:14px; }
+  .card.soon { opacity:.45; pointer-events:none; }
+  .empty { color:#666; font-size:14px; margin-top:32px; }
+  .hint { margin-top:44px; padding-top:22px; border-top:1px solid rgba(255,255,255,.06);
+    font-size:12px; color:#555; line-height:1.9; }
+  .hint code { background:rgba(255,255,255,.07); padding:1px 6px; border-radius:4px; color:#bbb; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 回官网</a>
+  <h1>开发测试台</h1>
+  <div class="sub" id="sub">加载中…</div>
+  <div class="grid" id="grid"></div>
+  <div class="hint">
+    加新测试：把 html 放到项目根，双击 <code>加一个测试页.bat</code>，30 秒后这里自动多一张卡。<br>
+    这些都是测试版，随时会改、随时会删，别当真数据用。
+  </div>
+</div>
+<script>
+fetch('manifest.json?t=' + Date.now())
+  .then(function(r){ return r.json(); })
+  .then(function(m){
+    var items = m.items || [];
+    document.getElementById('sub').textContent = items.length + ' 个测试项 · 更新于 ' + (m.updated || '-');
+    var g = document.getElementById('grid');
+    if(!items.length){ g.outerHTML = '<div class="empty">还没有测试项</div>'; return; }
+    g.innerHTML = items.map(function(x){
+      var soon = x.soon ? ' soon' : '';
+      var href = x.soon ? '#' : x.path;
+      return '<a class="card' + soon + '" href="' + href + '">' +
+        '<div class="top"><h3>' + x.name + '</h3>' +
+        (x.ver ? '<span class="ver">v' + x.ver + '</span>' : '') + '</div>' +
+        '<p>' + (x.desc || '') + '</p>' +
+        '<div class="meta">' + (x.soon ? '即将上线' : (x.date || '')) + '</div></a>';
+    }).join('');
+  })
+  .catch(function(){
+    document.getElementById('sub').textContent = '清单没读到（manifest.json）';
+  });
+</script>
+</body>
+</html>
